@@ -1,4 +1,4 @@
-﻿package fr.uc.mcdashboard
+package fr.uc.mcdashboard
 
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
 import com.intellij.util.xmlb.XmlSerializer
@@ -19,7 +19,8 @@ class DashboardSettingsTest : BasePlatformTestCase() {
 
     fun testDefaults() {
         val settings = DashboardSettings()
-        assertTrue(settings.isCollapsed(TaskClassifier.OTHER))
+        assertTrue(settings.isCollapsed(TaskClassifier.TECHNICAL))
+        assertFalse(settings.showTechnicalTasks)
         assertFalse(settings.isCollapsed(TaskClassifier.MINECRAFT))
         assertTrue(settings.hideEmptyCategories)
         assertFalse(settings.compactMode)
@@ -29,7 +30,9 @@ class DashboardSettingsTest : BasePlatformTestCase() {
     fun testPreferencesSurviveRestart() {
         val settings = DashboardSettings()
         settings.setCollapsed(TaskClassifier.BUILD, true)
-        settings.setCollapsed(TaskClassifier.OTHER, false)
+        settings.setCollapsed(TaskClassifier.TECHNICAL, false)
+        settings.showTechnicalTasks = true
+        settings.moveTask("runData", "group:uc")
         settings.toggleFavorite("runClient")
         settings.compactMode = true
         settings.hideEmptyCategories = false
@@ -41,7 +44,9 @@ class DashboardSettingsTest : BasePlatformTestCase() {
 
         val reloaded = restart(settings)
         assertTrue(reloaded.isCollapsed(TaskClassifier.BUILD))
-        assertFalse(reloaded.isCollapsed(TaskClassifier.OTHER))
+        assertFalse(reloaded.isCollapsed(TaskClassifier.TECHNICAL))
+        assertTrue(reloaded.showTechnicalTasks)
+        assertEquals("group:uc", reloaded.categoryOverride("runData"))
         assertTrue(reloaded.isFavorite("runClient"))
         assertTrue(reloaded.compactMode)
         assertFalse(reloaded.hideEmptyCategories)

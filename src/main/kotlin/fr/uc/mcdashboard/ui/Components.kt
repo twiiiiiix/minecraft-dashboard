@@ -106,15 +106,15 @@ class ScrollableStack(gap: Int) : JPanel(StackLayout(gap)), Scrollable {
     override fun getScrollableTracksViewportHeight() = false
 }
 
-/** Grille responsive : autant de colonnes que la largeur le permet, cellules de largeur égale. */
-class TaskGrid(private val minCellWidth: () -> Int) : JPanel(null), HeightForWidth {
+/** Grille responsive : autant de colonnes que la largeur le permet (plafonnées), cellules de largeur égale. */
+class TaskGrid(private val minCellWidth: () -> Int, private val maxColumns: () -> Int = { 4 }) : JPanel(null), HeightForWidth {
     init {
         isOpaque = false
     }
 
     private val gap: Int get() = JBUI.scale(8)
 
-    private fun columns(width: Int): Int = max(1, (width + gap) / (JBUI.scale(minCellWidth()) + gap))
+    private fun columns(width: Int): Int = ((width + gap) / (JBUI.scale(minCellWidth()) + gap)).coerceIn(1, maxColumns())
 
     private fun rows(width: Int): List<List<Component>> =
         components.filter { it.isVisible }.chunked(columns(width))

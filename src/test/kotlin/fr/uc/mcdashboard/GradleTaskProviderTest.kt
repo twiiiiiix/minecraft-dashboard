@@ -38,6 +38,7 @@ class GradleTaskProviderTest : BasePlatformTestCase() {
         task.startsWith("run") -> "fabric"
         task == "test" || task == "check" -> "verification"
         task in setOf("build", "assemble", "clean", "jar", "remapJar") -> "build"
+        task == "deployLocal" -> "uc"
         else -> "other"
     }
 
@@ -69,9 +70,9 @@ class GradleTaskProviderTest : BasePlatformTestCase() {
         assertEquals("E:/DEV/UC-GTS/client", runClient.variants.single().externalProjectPath)
         assertEquals(TaskClassifier.MINECRAFT, TaskClassifier.classify(runClient.name, runClient.group, runClient.isTest))
 
-        // Tâche personnalisée : détectée et rangée dans « Autres tâches ».
+        // Tâche personnalisée : détectée et rangée dans la carte automatique de son groupe Gradle.
         val deploy = tasks.single { it.name == "deployLocal" }
-        assertEquals(TaskClassifier.OTHER, TaskClassifier.classify(deploy.name, deploy.group, deploy.isTest))
+        assertEquals("group:uc", TaskClassifier.classify(deploy.name, deploy.group, deploy.isTest))
     }
 
     fun testQualifiedTaskNamesAndCompositeBuilds() {

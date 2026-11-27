@@ -9,6 +9,7 @@ import com.intellij.ui.AnimatedIcon
 import com.intellij.ui.components.JBLabel
 import com.intellij.util.ui.JBFont
 import com.intellij.ui.scale.JBUIScale
+import com.intellij.util.ui.EmptyIcon
 import com.intellij.util.ui.JBUI
 import fr.uc.mcdashboard.gradle.GradleTaskRunner
 import fr.uc.mcdashboard.gradle.TaskClassifier
@@ -48,10 +49,13 @@ class TaskCard(
     private val compact = settings.compactMode
 
     private var hover = false
+    private val pinned: Boolean get() = settings.isFavorite(task.name)
+    /** Catégorie réelle de la tâche (pour son icône), même affichée dans « Épinglées ». */
+    private val iconCategory: String =
+        if (categoryId == TaskClassifier.FAVORITES) runner.categoryOf(task) else categoryId
 
     private val nameLabel = JBLabel(task.name).apply { font = JBFont.label().asBold() }
     private val statusIcon = JBLabel()
-    private val favoriteIcon = JBLabel(AllIcons.Nodes.Favorite).apply { toolTipText = "Favori" }
     private val moduleChip = JBLabel().apply {
         font = JBFont.small()
         foreground = DashboardColors.secondaryText()
@@ -66,6 +70,9 @@ class TaskCard(
     private val runButton = IconButton(AllIcons.Actions.Execute, "Exécuter ${task.name}", true, ::currentBackground) {
         if (stateService.isActive(task.name)) runner.stop(task.name) else runner.run(task)
     }
+    private val pinButton = IconButton(AllIcons.Nodes.NotFavoriteOnHover, "Épingler en haut", false, ::currentBackground) {
+        settings.toggleFavorite(task.name)
+    }
     private val debugButton = IconButton(AllIcons.Actions.StartDebugger, "Déboguer ${task.name}", false, ::currentBackground) {
         runner.run(task, debug = true)
     }
@@ -75,7 +82,7 @@ class TaskCard(
         val pad = if (compact) JBUI.insets(6, 10, 6, 6) else JBUI.insets(10, 12, 10, 8)
         border = JBUI.Borders.empty(pad)
 
-        add(JBLabel(DashboardIcons.task(task.name, categoryId, if (compact) 18 else 22)).apply {
+        add(JBLabel(DashboardIcons.task(task.name, iconCategory, if (compact) 18 else 22)).apply {
             border = JBUI.Borders.emptyRight(10)
         }, BorderLayout.WEST)
 
@@ -85,7 +92,6 @@ class TaskCard(
             add(nameLabel)
             add(Box.createHorizontalStrut(JBUI.scale(4)))
             add(statusIcon)
-            add(favoriteIcon)
             add(Box.createHorizontalStrut(JBUI.scale(6)))
             add(moduleChip)
             add(Box.createHorizontalGlue())
@@ -106,6 +112,7 @@ class TaskCard(
         val buttons = JPanel().apply {
             isOpaque = false
             layout = BoxLayout(this, BoxLayout.X_AXIS)
+            add(pinButton)
             add(debugButton)
             add(Box.createHorizontalStrut(JBUI.scale(2)))
             add(runButton)
@@ -127,7 +134,12 @@ class TaskCard(
             }
         })
 
-        installHoverTracking(this) { hover = it; debugButton.isVisible = it || compact.not(); repaint() }
+        installHoverTracking(this) {
+            hover = it
+            debugButton.isVisible = it || compact.not()
+            updatePinButton()
+            repaint()
+        }
         installClickHandler(this) { e ->
             when {
                 SwingUtilities.isRightMouseButton(e) -> showMenu(e)
@@ -137,6 +149,16 @@ class TaskCard(
         debugButton.isVisible = !compact
         toolTipText = tooltip()
         refresh()
+    }
+
+    /** L'étoile garde sa place (pas de saut de mise en page) : pleine si épinglée, contour au survol. */
+    private fun updatePinButton() {
+        pinButton.icon = when {
+            pinned -> AllIcons.Nodes.Favorite
+            hover -> AllIcons.Nodes.NotFavoriteOnHover
+            else -> EmptyIcon.ICON_16
+        }
+        pinButton.toolTipText = if (pinned) "Désépingler" else "Épingler en haut"
     }
 
     private fun currentBackground(): Color = DashboardColors.taskBackground(categoryBackground(), hover)
@@ -158,7 +180,7 @@ class TaskCard(
     fun refresh() {
         val run = stateService.runFor(task.name)
         val active = stateService.isActive(task.name)
-        favoriteIcon.isVisible = settings.isFavorite(task.name)
+        updatePinButton()
 
         val variant = runner.variantOf(task)
         val showModule = task.variants.size > 1 || !variant.isRoot
@@ -228,8 +250,7 @@ class TaskCard(
         group.add(simpleAction("Relancer", AllIcons.Actions.Restart, run != null) { runner.rerun(task.name) })
         group.add(simpleAction("Voir les logs", AllIcons.Actions.Show, run != null) { runner.showLogs(task.name) })
         group.add(Separator.getInstance())
-        val favorite = settings.isFavorite(task.name)
-        group.add(simpleAction(if (favorite) "Retirer des favoris" else "Ajouter aux favoris", AllIcons.Nodes.Favorite) {
+        group.add(simpleAction(if (pinned) "Désépingler" else "Épingler en haut", AllIcons.Nodes.Favorite) {
             settings.toggleFavorite(task.name)
         })
         val move = DefaultActionGroup("Déplacer vers", true)

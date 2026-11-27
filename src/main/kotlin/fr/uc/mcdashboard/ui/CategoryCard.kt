@@ -41,7 +41,7 @@ class CategoryCard(
     private val compact = settings.compactMode
 
     val taskCards: List<TaskCard>
-    private val grid = TaskGrid { if (compact) 170 else 215 }
+    private val grid = TaskGrid({ if (compact) 170 else 215 }, { if (compact) 6 else 4 })
     private val emptyLabel = JBLabel("Aucune tâche dans cette catégorie").apply {
         font = JBFont.small()
         foreground = DashboardColors.secondaryText()

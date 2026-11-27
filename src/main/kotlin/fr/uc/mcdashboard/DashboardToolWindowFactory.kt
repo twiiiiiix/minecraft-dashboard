@@ -35,6 +35,7 @@ class DashboardToolWindowFactory : ToolWindowFactory, DumbAware {
         val options = DefaultActionGroup("Options d'affichage", true).apply {
             templatePresentation.icon = AllIcons.General.GearPlain
             add(toggle("Mode compact", { settings.compactMode }) { settings.compactMode = it })
+            add(toggle("Afficher les tâches techniques", { settings.showTechnicalTasks }) { settings.showTechnicalTasks = it })
             add(toggle("Masquer les catégories vides", { settings.hideEmptyCategories }) { settings.hideEmptyCategories = it })
             add(toggle("Notifications de fin de tâche", { settings.notifications }) { settings.notifications = it })
             add(Separator.getInstance())

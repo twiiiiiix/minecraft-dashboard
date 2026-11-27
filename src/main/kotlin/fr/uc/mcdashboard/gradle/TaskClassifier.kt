@@ -14,22 +14,46 @@ object TaskClassifier {
     const val BUILD = "build"
     const val TESTING = "testing"
     const val DATAGEN = "datagen"
+    const val MC_TOOLS = "mctools"
+    const val PUBLISHING = "publishing"
+    const val DOCUMENTATION = "documentation"
+    const val TECHNICAL = "technical"
     const val OTHER = "other"
     const val FAVORITES = "favorites"
 
-    val BUILTIN: List<CategoryDef> = listOf(
+    /** Préfixe des catégories créées automatiquement pour un groupe Gradle personnalisé (ex. `group:uc`). */
+    const val GROUP_PREFIX = "group:"
+
+    /** Catégories placées avant les catégories de groupes personnalisés. */
+    val LEADING: List<CategoryDef> = listOf(
         CategoryDef(MINECRAFT, "Minecraft Development", "Lancez et testez votre mod Minecraft", true),
         CategoryDef(BUILD, "Build", "Compilez et construisez votre projet", true),
         CategoryDef(TESTING, "Testing", "Vérifiez la qualité de votre code", true),
         CategoryDef(DATAGEN, "Datagen", "Générez automatiquement vos ressources", true),
-        CategoryDef(OTHER, "Autres tâches", "Toutes les autres tâches Gradle", true),
+        CategoryDef(MC_TOOLS, "Outils Minecraft", "Sources, mappings, ressources et configurations du jeu", true),
     )
+
+    /** Catégories placées après les groupes personnalisés. */
+    val TRAILING: List<CategoryDef> = listOf(
+        CategoryDef(PUBLISHING, "Publication", "Publiez vos artefacts", true),
+        CategoryDef(DOCUMENTATION, "Documentation", "Générez la documentation", true),
+        CategoryDef(OTHER, "Autres tâches", "Tâches Gradle sans catégorie", true),
+        CategoryDef(TECHNICAL, "Tâches techniques", "Aide Gradle, configuration de l'IDE et étapes internes", true),
+    )
+
+    val BUILTIN: List<CategoryDef> = LEADING + TRAILING
 
     val BUILTIN_IDS: Set<String> = BUILTIN.map { it.id }.toSet()
 
+    /** Groupes des plugins Minecraft (Loom, ForgeGradle, NeoGradle, ModDevGradle, Architectury…). */
+    private val MINECRAFT_GROUPS = setOf("loom", "fabric", "minecraft", "forge", "forgegradle", "neoforge", "neogradle", "moddevgradle", "architectury", "quilt")
+
+    /** Groupes de diagnostic ou internes : utiles rarement, masqués par défaut. */
+    private val TECHNICAL_GROUPS = setOf("", "other", "help", "build setup", "ide", "gradle", "kotlin", "native")
+
     /**
      * Tâches de construction mises en avant. Les étapes intermédiaires (`classes`, `compileJava`,
-     * `processResources`, `buildNeeded`…) restent dans « Autres tâches » pour garder la carte lisible.
+     * `processResources`, `buildNeeded`…) vont dans « Tâches techniques » pour garder la carte lisible.
      */
     private val BUILD_NAMES = setOf(
         "build", "assemble", "clean", "jar", "remapjar", "remapsourcesjar", "shadowjar", "reobfjar",
@@ -76,6 +100,14 @@ object TaskClassifier {
         "test" to "Tests unitaires",
         "check" to "Vérifications",
         "gensources" to "Décompiler les sources Minecraft",
+        "gensourceswithvineflower" to "Décompiler avec Vineflower",
+        "gensourceswithcfr" to "Décompiler avec CFR",
+        "gensourceswithfernflower" to "Décompiler avec Fernflower",
+        "downloadassets" to "Télécharger les ressources du jeu",
+        "migratemappings" to "Migrer vers d'autres mappings",
+        "validateaccesswidener" to "Valider l'access widener",
+        "configurelaunch" to "Préparer le lancement",
+        "configureclientlaunch" to "Préparer le lancement du client",
         "genintellijruns" to "Générer les configurations IntelliJ",
         "geneclipseruns" to "Générer les configurations Eclipse",
         "publish" to "Publier les artefacts",
@@ -102,7 +134,33 @@ object TaskClassifier {
         }
         if (isTest || n == "test" || n == "check" || g == "verification") return TESTING
         if (n in BUILD_NAMES || (g == "build" && n.endsWith("jar"))) return BUILD
-        return OTHER
+        return groupCategory(g)
+    }
+
+    /**
+     * Catégorie automatique d'une tâche non reconnue, d'après son groupe Gradle : fonctionne pour
+     * n'importe quel projet, y compris les groupes inventés par l'utilisateur (une carte par groupe).
+     */
+    fun groupCategory(group: String?): String {
+        val g = group?.trim()?.lowercase().orEmpty()
+        return when {
+            g in MINECRAFT_GROUPS || g.contains("forgegradle") || g.contains("neogradle") || g.endsWith(" runs") -> MC_TOOLS
+            g == "publishing" -> PUBLISHING
+            g == "documentation" -> DOCUMENTATION
+            // Étapes intermédiaires du groupe « build » (classes, buildNeeded…) : du bruit pour le tableau de bord.
+            g in TECHNICAL_GROUPS || g == "build" -> TECHNICAL
+            else -> GROUP_PREFIX + g
+        }
+    }
+
+    /** Définition d'une catégorie automatique ou intégrée à partir de son identifiant. */
+    fun definitionFor(id: String): CategoryDef? {
+        BUILTIN.firstOrNull { it.id == id }?.let { return it }
+        if (!id.startsWith(GROUP_PREFIX)) return null
+        val group = id.removePrefix(GROUP_PREFIX)
+        val title = group.split(' ', '-', '_').filter { it.isNotEmpty() }
+            .joinToString(" ") { part -> part.replaceFirstChar { it.uppercase() } }
+        return CategoryDef(id, title.ifEmpty { group }, "Tâches du groupe Gradle « $group »", true)
     }
 
     fun sortIndex(name: String): Int {

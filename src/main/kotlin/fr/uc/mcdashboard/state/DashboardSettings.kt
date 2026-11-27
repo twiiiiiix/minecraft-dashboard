@@ -36,6 +36,7 @@ class DashboardSettings : SimplePersistentStateComponent<DashboardSettings.Setti
         var hideEmptyCategories by property(true)
         var compactMode by property(false)
         var notifications by property(true)
+        var showTechnicalTasks by property(false)
     }
 
     @Tag("category")
@@ -59,14 +60,14 @@ class DashboardSettings : SimplePersistentStateComponent<DashboardSettings.Setti
     // --- Repli / dépli ---------------------------------------------------------------
 
     fun isCollapsed(categoryId: String): Boolean =
-        state.collapsed[categoryId] ?: (categoryId == TaskClassifier.OTHER)
+        state.collapsed[categoryId] ?: (categoryId == TaskClassifier.TECHNICAL)
 
     fun setCollapsed(categoryId: String, value: Boolean) {
         state.collapsed[categoryId] = value
         changed()
     }
 
-    // --- Favoris -----------------------------------------------------------------------
+    // --- Tâches épinglées (favoris) ------------------------------------------------------
 
     fun isFavorite(task: String): Boolean = task in state.favorites
 
@@ -78,7 +79,9 @@ class DashboardSettings : SimplePersistentStateComponent<DashboardSettings.Setti
     // --- Déplacement de tâches -------------------------------------------------------------
 
     fun categoryOverride(task: String): String? =
-        state.taskCategory[task]?.takeIf { it in TaskClassifier.BUILTIN_IDS || customCategory(it) != null }
+        state.taskCategory[task]?.takeIf {
+            it in TaskClassifier.BUILTIN_IDS || it.startsWith(TaskClassifier.GROUP_PREFIX) || customCategory(it) != null
+        }
 
     /** Déplace une tâche vers une catégorie ; `null` la remet dans sa catégorie automatique. */
     fun moveTask(task: String, categoryId: String?) {
@@ -136,6 +139,11 @@ class DashboardSettings : SimplePersistentStateComponent<DashboardSettings.Setti
     var notifications: Boolean
         get() = state.notifications
         set(value) { state.notifications = value; changed() }
+
+    /** Affiche la carte « Tâches techniques » (aide Gradle, IDE, étapes internes). */
+    var showTechnicalTasks: Boolean
+        get() = state.showTechnicalTasks
+        set(value) { state.showTechnicalTasks = value; changed() }
 
     /** Remet la disposition par défaut (garde les favoris). */
     fun resetLayout() {

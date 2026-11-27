@@ -125,12 +125,18 @@ class DashboardPanel(private val project: Project) : JPanel(BorderLayout()), Dis
         }
     }
 
-    /** Catégories affichées, dans l'ordre : favoris, Minecraft, Build, Testing, Datagen, personnalisées, autres. */
-    fun categories(): List<CategoryDef> {
-        val builtin = TaskClassifier.BUILTIN
-        return builtin.filter { it.id != TaskClassifier.OTHER } +
-            settings.customCategories() +
-            builtin.filter { it.id == TaskClassifier.OTHER }
+    /**
+     * Catégories, dans l'ordre : Minecraft, Build, Testing, Datagen, Outils Minecraft, une carte par groupe
+     * Gradle personnalisé (créée automatiquement), catégories de l'utilisateur, Publication, Documentation, techniques.
+     */
+    fun categories(includeTechnical: Boolean = settings.showTechnicalTasks): List<CategoryDef> {
+        val groups = provider.tasks.map { runner.categoryOf(it) }
+            .filter { it.startsWith(TaskClassifier.GROUP_PREFIX) }
+            .distinct()
+            .sorted()
+            .mapNotNull(TaskClassifier::definitionFor)
+        return TaskClassifier.LEADING + groups + settings.customCategories() +
+            TaskClassifier.TRAILING.filter { it.id != TaskClassifier.TECHNICAL || includeTechnical }
     }
 
     private fun matches(task: DashboardTask, query: String): Boolean =
@@ -150,19 +156,24 @@ class DashboardPanel(private val project: Project) : JPanel(BorderLayout()), Dis
             content.add(emptyState())
         } else {
             val searching = query.isNotEmpty()
-            val byCategory = tasks.groupBy { runner.categoryOf(it) }
-            val allCategories = categories()
-            val favorites = tasks.filter { settings.isFavorite(it.name) }
-            if (favorites.isNotEmpty()) {
-                val def = CategoryDef(TaskClassifier.FAVORITES, "Favoris", "Vos tâches épinglées", true)
-                content.add(CategoryCard(project, def, favorites, searching, ::categories).also { cards += it.taskCards })
+            // Les tâches épinglées remontent dans leur propre section, en tête, au lieu d'être en double.
+            val pinned = tasks.filter { settings.isFavorite(it.name) }.sortedWith(TaskClassifier.taskComparator)
+            val byCategory = tasks.filterNot { settings.isFavorite(it.name) }.groupBy { runner.categoryOf(it) }
+            val menuCategories = { categories() }
+            if (pinned.isNotEmpty()) {
+                val def = CategoryDef(TaskClassifier.FAVORITES, "Épinglées", "Vos tâches favorites, toujours en haut", true)
+                content.add(CategoryCard(project, def, pinned, searching, menuCategories).also { cards += it.taskCards })
             }
-            for (def in allCategories) {
+            // Pendant une recherche, toutes les tâches sont cherchées, y compris les techniques.
+            for (def in categories(includeTechnical = settings.showTechnicalTasks || searching)) {
                 val list = byCategory[def.id].orEmpty().sortedWith(TaskClassifier.taskComparator)
-                if (list.isEmpty() && (settings.hideEmptyCategories || searching)) continue
-                val subtitle = if (def.id == TaskClassifier.OTHER) "Voir toutes les autres tâches Gradle (${list.size})" else null
-                content.add(CategoryCard(project, def, list, searching, ::categories, subtitle).also { cards += it.taskCards })
+                val automatic = def.id.startsWith(TaskClassifier.GROUP_PREFIX)
+                if (list.isEmpty() && (settings.hideEmptyCategories || searching || automatic)) continue
+                val subtitle = if (def.id == TaskClassifier.TECHNICAL) "${def.subtitle} (${list.size})" else null
+                content.add(CategoryCard(project, def, list, searching, menuCategories, subtitle).also { cards += it.taskCards })
             }
+            val hiddenTechnical = if (settings.showTechnicalTasks || searching) 0 else byCategory[TaskClassifier.TECHNICAL].orEmpty().size
+            if (hiddenTechnical > 0) content.add(technicalHint(hiddenTechnical))
             if (searching && tasks.isEmpty()) {
                 content.add(message("Aucune tâche ne correspond à « $query »", null))
             }
@@ -171,6 +182,21 @@ class DashboardPanel(private val project: Project) : JPanel(BorderLayout()), Dis
         content.revalidate()
         content.repaint()
     }
+
+    /** Lien discret sous les cartes : « 42 tâches techniques masquées · Afficher ». */
+    private fun technicalHint(count: Int): JComponent =
+        JBLabel("$count tâches techniques masquées (aide Gradle, IDE, étapes internes) · Afficher", SwingConstants.CENTER).apply {
+            font = JBFont.small()
+            foreground = DashboardColors.secondaryText()
+            cursor = Cursor.getPredefinedCursor(Cursor.HAND_CURSOR)
+            toolTipText = "Afficher la carte « Tâches techniques » (réglable dans la roue dentée)"
+            border = JBUI.Borders.empty(2, 0, 6, 0)
+            addMouseListener(object : MouseAdapter() {
+                override fun mouseReleased(e: MouseEvent) {
+                    settings.showTechnicalTasks = true
+                }
+            })
+        }
 
     private fun refreshStates() {
         badge.update(provider.syncState)

@@ -18,6 +18,9 @@ object DashboardColors {
     private val GRAY = JBColor(Color(0x6B7280), Color(0x7C828C))
     private val GOLD = JBColor(Color(0xCA8A04), Color(0xE0B92E))
     private val TEAL = JBColor(Color(0x0D9488), Color(0x2DB8A6))
+    private val LIME = JBColor(Color(0x65A30D), Color(0x8CC43C))
+    private val INDIGO = JBColor(Color(0x4F46E5), Color(0x7C83F0))
+    private val SLATE = JBColor(Color(0x64748B), Color(0x8B98AB))
 
     val SUCCESS = JBColor(Color(0x15803D), Color(0x4CC261))
     val FAILURE = JBColor(Color(0xDC2626), Color(0xF26D6D))
@@ -30,7 +33,10 @@ object DashboardColors {
         TaskClassifier.BUILD -> BLUE
         TaskClassifier.TESTING -> GREEN
         TaskClassifier.DATAGEN -> AMBER
-        TaskClassifier.OTHER -> GRAY
+        TaskClassifier.MC_TOOLS -> LIME
+        TaskClassifier.PUBLISHING -> INDIGO
+        TaskClassifier.DOCUMENTATION -> SLATE
+        TaskClassifier.OTHER, TaskClassifier.TECHNICAL -> GRAY
         TaskClassifier.FAVORITES -> GOLD
         else -> TEAL
     }

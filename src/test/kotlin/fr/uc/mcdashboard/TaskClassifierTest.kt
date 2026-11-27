@@ -4,7 +4,9 @@ import fr.uc.mcdashboard.gradle.TaskClassifier
 import fr.uc.mcdashboard.gradle.TaskClassifier.BUILD
 import fr.uc.mcdashboard.gradle.TaskClassifier.DATAGEN
 import fr.uc.mcdashboard.gradle.TaskClassifier.MINECRAFT
-import fr.uc.mcdashboard.gradle.TaskClassifier.OTHER
+import fr.uc.mcdashboard.gradle.TaskClassifier.MC_TOOLS
+import fr.uc.mcdashboard.gradle.TaskClassifier.PUBLISHING
+import fr.uc.mcdashboard.gradle.TaskClassifier.TECHNICAL
 import fr.uc.mcdashboard.gradle.TaskClassifier.TESTING
 import fr.uc.mcdashboard.model.DashboardTask
 import fr.uc.mcdashboard.model.TaskVariant
@@ -23,7 +25,9 @@ class TaskClassifierTest {
         assertEquals(MINECRAFT, classify("runGameTest", "fabric"))
         assertEquals(DATAGEN, classify("runDatagen", "fabric"))
         assertEquals(BUILD, classify("remapJar", "fabric"))
-        assertEquals(OTHER, classify("genSources", "fabric"))
+        assertEquals(MC_TOOLS, classify("genSources", "fabric"))
+        assertEquals(MC_TOOLS, classify("downloadAssets", "loom"))
+        assertEquals(MC_TOOLS, classify("migrateMappings", "fabric"))
     }
 
     @Test
@@ -47,13 +51,24 @@ class TaskClassifierTest {
         assertEquals(TESTING, classify("test", "verification", isTest = true))
         assertEquals(TESTING, classify("check", "verification"))
         assertEquals(TESTING, classify("integrationTest", null, isTest = true))
-        assertEquals(OTHER, classify("run", "application"))
+        assertEquals("group:application", classify("run", "application"))
         // Étapes intermédiaires : gardées hors de la carte Build.
-        assertEquals(OTHER, classify("classes", "build"))
-        assertEquals(OTHER, classify("buildNeeded", "build"))
+        assertEquals(TECHNICAL, classify("classes", "build"))
+        assertEquals(TECHNICAL, classify("buildNeeded", "build"))
+        assertEquals(TECHNICAL, classify("compileJava", null))
+        assertEquals(PUBLISHING, classify("publishToMavenLocal", "publishing"))
         assertEquals(BUILD, classify("customJar", "build"))
-        assertEquals(OTHER, classify("dependencies", "help"))
-        assertEquals(OTHER, classify("deployToServer", "custom"))
+        assertEquals(TECHNICAL, classify("dependencies", "help"))
+        assertEquals(TECHNICAL, classify("idea", "ide"))
+        // Groupe inventé par l'utilisateur : une carte créée automatiquement.
+        assertEquals("group:deploy", classify("deployToServer", "Deploy"))
+    }
+
+    @Test
+    fun automaticGroupCategoriesHaveReadableTitles() {
+        assertEquals("Mon Deploy", TaskClassifier.definitionFor("group:mon-deploy")!!.title)
+        assertEquals("Outils Minecraft", TaskClassifier.definitionFor(MC_TOOLS)!!.title)
+        assertEquals(null, TaskClassifier.definitionFor("inconnu"))
     }
 
     @Test

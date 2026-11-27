@@ -3,8 +3,12 @@
 Une fenêtre **Minecraft Dashboard** qui présente les tâches Gradle du projet sous forme de cartes
 repliables, à la place de l'arbre du panneau Gradle natif :
 
-- **Catégories** : Minecraft Development, Build, Testing, Datagen, Autres tâches (+ Favoris et
-  catégories personnalisées), chacune avec sa couleur discrète, dans le thème IntelliJ actif.
+- **Catégories automatiques, pour n'importe quel projet Gradle** : Minecraft Development, Build, Testing,
+  Datagen, Outils Minecraft (Loom / Forge / NeoForge), Publication, Documentation, et **une carte par
+  groupe Gradle personnalisé** (ex. un groupe `uc` donne la carte « Uc »). Les tâches de diagnostic et les
+  étapes internes (`help`, `ide`, `classes`, `compileJava`…) sont rangées dans « Tâches techniques »,
+  masquées par défaut. Chaque catégorie a sa couleur discrète, dans le thème IntelliJ actif.
+- **Épingler** : l'étoile d'une carte (au survol) la fait remonter dans la section « Épinglées », tout en haut.
 - **Chaque tâche** : icône, description, module ciblé, bouton *Exécuter* / *Arrêter*, bouton
   *Déboguer*, indicateur en direct (en cours avec chronomètre, réussi, échec), accès aux logs, relance.
 - **Badge** « Projet synchronisé » / « Synchronisation… » / « Échec » (cliquer relance la synchronisation).
@@ -26,10 +30,11 @@ repliables, à la place de l'arbre du panneau Gradle natif :
 ### Personnalisation (sauvegardée entre les redémarrages)
 
 - Cliquer sur l'en-tête d'une catégorie : la replier ou la déplier.
-- Clic droit sur une tâche : exécuter, déboguer, arrêter, relancer, voir les logs, **favori**,
+- Étoile sur une tâche (visible au survol) : **épingler** / désépingler.
+- Clic droit sur une tâche : exécuter, déboguer, arrêter, relancer, voir les logs, **épingler**,
   **déplacer vers** une autre catégorie, **choisir le module** (ex. `:client` ou `:server`).
 - Clic droit sur une catégorie : nouvelle catégorie, renommer / supprimer (catégories personnalisées).
-- Roue dentée de la fenêtre : **mode compact**, **masquer les catégories vides**, notifications,
+- Roue dentée de la fenêtre : **mode compact**, **afficher les tâches techniques**, **masquer les catégories vides**, notifications,
   nouvelle catégorie, réinitialiser la disposition.
 - Double-clic sur une tâche : l'exécuter. Champ de recherche : filtrer les tâches.
 
