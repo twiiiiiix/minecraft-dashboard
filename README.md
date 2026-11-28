@@ -1,5 +1,8 @@
 # Minecraft Dashboard — plugin IntelliJ IDEA
 
+> A card-based dashboard for Gradle tasks in IntelliJ IDEA, made for Minecraft mod development
+> (Fabric Loom, ForgeGradle, NeoGradle) and working with any Gradle project. MIT licensed.
+
 Une fenêtre **Minecraft Dashboard** qui présente les tâches Gradle du projet sous forme de cartes
 repliables, à la place de l'arbre du panneau Gradle natif :
 
@@ -94,6 +97,10 @@ télécharger de Minecraft. On peut passer n'importe quel autre projet Gradle à
    (voir *Plugin Signing* dans la documentation JetBrains). Les secrets restent dans les variables
    d'environnement, jamais dans le dépôt.
 4. `./gradlew verifyPlugin` vérifie la compatibilité avec les IDE recommandés (télécharge plusieurs IDE).
+
+## Licence
+
+[MIT](LICENSE) — utilisation, modification et redistribution libres, en conservant la mention de copyright.
 
 ## Versions
 

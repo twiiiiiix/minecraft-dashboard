@@ -1,8 +1,8 @@
-<idea-plugin>
+<idea-plugin url="https://github.com/twiiiiiix/minecraft-dashboard">
     <!-- Identifiant définitif sur le Marketplace : il ne peut plus changer après la première publication. -->
     <id>dev.mcdashboard</id>
     <name>Minecraft Dashboard</name>
-    <vendor>twiiiiiix</vendor>
+    <vendor url="https://github.com/twiiiiiix">twiiiiiix</vendor>
 
     <description><![CDATA[
     A card-based dashboard for Gradle tasks, made for Minecraft mod development (Fabric Loom, ForgeGradle, NeoGradle) and working with any Gradle project.
