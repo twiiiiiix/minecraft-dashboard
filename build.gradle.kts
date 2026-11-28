@@ -6,7 +6,7 @@ plugins {
 }
 
 group = "dev.mcdashboard"
-version = "1.0.0"
+version = "1.0.1"
 
 repositories {
     mavenCentral()
@@ -33,6 +33,11 @@ dependencies {
 
 kotlin {
     jvmToolchain(25)
+    compilerOptions {
+        // Pas de méthodes relais générées pour les méthodes par défaut des interfaces de la plateforme
+        // (sinon le Plugin Verifier signale des usages d'API dépréciées / expérimentales jamais appelées).
+        jvmDefault.set(org.jetbrains.kotlin.gradle.dsl.JvmDefaultMode.NO_COMPATIBILITY)
+    }
 }
 
 intellijPlatform {
@@ -47,6 +52,7 @@ intellijPlatform {
               <li>Every Gradle task is shown: one section per Gradle group, nothing hidden.</li>
               <li>Pin tasks with the star button; pinned tasks stay on top.</li>
               <li>Run, debug, stop, rerun and open logs from each card.</li>
+              <li>1.0.1: no internal, deprecated or experimental IntelliJ API usage left.</li>
             </ul>
         """.trimIndent()
     }
@@ -65,7 +71,12 @@ intellijPlatform {
     // `./gradlew verifyPlugin` : vérifie la compatibilité avec les IDE recommandés (téléchargement de plusieurs IDE).
     pluginVerification {
         ides {
-            recommended()
+            // -PverifyLocal : vérifie seulement contre l'IDE local (aucun téléchargement d'IDE).
+            if (providers.gradleProperty("verifyLocal").isPresent) {
+                local(providers.gradleProperty("platformLocalPath"))
+            } else {
+                recommended()
+            }
         }
     }
 }

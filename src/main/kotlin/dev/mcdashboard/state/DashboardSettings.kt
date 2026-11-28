@@ -1,9 +1,8 @@
 package dev.mcdashboard.state
 
 import com.intellij.openapi.Disposable
-import com.intellij.openapi.components.BaseState
+import com.intellij.openapi.components.PersistentStateComponent
 import com.intellij.openapi.components.Service
-import com.intellij.openapi.components.SimplePersistentStateComponent
 import com.intellij.openapi.components.State
 import com.intellij.openapi.components.Storage
 import com.intellij.openapi.components.StoragePathMacros
@@ -19,29 +18,38 @@ import java.util.UUID
 /**
  * Préférences du tableau de bord, sauvegardées par projet dans le fichier d'espace de travail
  * (`.idea/workspace.xml`) : elles survivent aux redémarrages sans être partagées via Git.
+ * État simple sérialisé en XML par la plateforme, qui détecte elle-même les changements à l'enregistrement.
  */
 @Service(Service.Level.PROJECT)
 @State(name = "MinecraftDashboardSettings", storages = [Storage(StoragePathMacros.WORKSPACE_FILE)])
-class DashboardSettings : SimplePersistentStateComponent<DashboardSettings.SettingsState>(SettingsState()) {
+class DashboardSettings : PersistentStateComponent<DashboardSettings.SettingsState> {
 
-    class SettingsState : BaseState() {
+    class SettingsState {
         /** Catégorie → repliée (true) / dépliée (false). Absente : valeur par défaut. */
-        var collapsed by map<String, Boolean>()
-        var favorites by stringSet()
+        var collapsed: MutableMap<String, Boolean> = LinkedHashMap()
+        var favorites: MutableSet<String> = LinkedHashSet()
         /** Tâche → catégorie choisie par l'utilisateur. */
-        var taskCategory by map<String, String>()
+        var taskCategory: MutableMap<String, String> = LinkedHashMap()
         /** Tâche → dossier du module Gradle choisi pour l'exécuter. */
-        var selectedVariant by map<String, String>()
-        var customCategories by list<CustomCategory>()
-        var hideEmptyCategories by property(true)
-        var compactMode by property(false)
-        var notifications by property(true)
+        var selectedVariant: MutableMap<String, String> = LinkedHashMap()
+        var customCategories: MutableList<CustomCategory> = ArrayList()
+        var hideEmptyCategories: Boolean = true
+        var compactMode: Boolean = false
+        var notifications: Boolean = true
     }
 
     @Tag("category")
-    class CustomCategory : BaseState() {
-        var id by string()
-        var title by string()
+    class CustomCategory {
+        var id: String? = null
+        var title: String? = null
+    }
+
+    private var current = SettingsState()
+
+    override fun getState(): SettingsState = current
+
+    override fun loadState(state: SettingsState) {
+        current = state
     }
 
     private val listeners = ContainerUtil.createLockFreeCopyOnWriteList<() -> Unit>()
@@ -52,7 +60,6 @@ class DashboardSettings : SimplePersistentStateComponent<DashboardSettings.Setti
     }
 
     private fun changed() {
-        state.intIncrementModificationCount()
         listeners.forEach { it() }
     }
 
