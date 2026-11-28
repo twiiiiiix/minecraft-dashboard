@@ -5,7 +5,7 @@ plugins {
     id("org.jetbrains.intellij.platform") version "2.20.1"
 }
 
-group = "fr.uc"
+group = "dev.mcdashboard"
 version = "1.0.0"
 
 repositories {
@@ -41,6 +41,31 @@ intellijPlatform {
         ideaVersion {
             sinceBuild = providers.gradleProperty("pluginSinceBuild")
             untilBuild = provider { null }
+        }
+        changeNotes = """
+            <ul>
+              <li>Every Gradle task is shown: one section per Gradle group, nothing hidden.</li>
+              <li>Pin tasks with the star button; pinned tasks stay on top.</li>
+              <li>Run, debug, stop, rerun and open logs from each card.</li>
+            </ul>
+        """.trimIndent()
+    }
+
+    // Publication sur le JetBrains Marketplace : secrets lus dans les variables d'environnement,
+    // jamais écrits dans le dépôt. Voir le README, section « Publier sur le Marketplace ».
+    signing {
+        certificateChain = providers.environmentVariable("CERTIFICATE_CHAIN")
+        privateKey = providers.environmentVariable("PRIVATE_KEY")
+        password = providers.environmentVariable("PRIVATE_KEY_PASSWORD")
+    }
+    publishing {
+        token = providers.environmentVariable("PUBLISH_TOKEN")
+    }
+
+    // `./gradlew verifyPlugin` : vérifie la compatibilité avec les IDE recommandés (téléchargement de plusieurs IDE).
+    pluginVerification {
+        ides {
+            recommended()
         }
     }
 }

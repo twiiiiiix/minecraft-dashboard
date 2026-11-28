@@ -1,4 +1,4 @@
-package fr.uc.mcdashboard.ui
+package dev.mcdashboard.ui
 
 import com.intellij.openapi.actionSystem.ActionManager
 import com.intellij.openapi.actionSystem.ActionUpdateThread

@@ -1,4 +1,4 @@
-package fr.uc.mcdashboard.ui
+package dev.mcdashboard.ui
 
 import com.intellij.icons.AllIcons
 import com.intellij.openapi.Disposable
@@ -12,14 +12,14 @@ import com.intellij.ui.components.JBScrollPane
 import com.intellij.util.ui.JBFont
 import com.intellij.util.ui.JBUI
 import com.intellij.util.ui.UIUtil
-import fr.uc.mcdashboard.gradle.GradleTaskProvider
-import fr.uc.mcdashboard.gradle.GradleTaskProvider.SyncState
-import fr.uc.mcdashboard.gradle.GradleTaskRunner
-import fr.uc.mcdashboard.gradle.TaskClassifier
-import fr.uc.mcdashboard.model.CategoryDef
-import fr.uc.mcdashboard.model.DashboardTask
-import fr.uc.mcdashboard.state.DashboardSettings
-import fr.uc.mcdashboard.state.DashboardStateService
+import dev.mcdashboard.gradle.GradleTaskProvider
+import dev.mcdashboard.gradle.GradleTaskProvider.SyncState
+import dev.mcdashboard.gradle.GradleTaskRunner
+import dev.mcdashboard.gradle.TaskClassifier
+import dev.mcdashboard.model.CategoryDef
+import dev.mcdashboard.model.DashboardTask
+import dev.mcdashboard.state.DashboardSettings
+import dev.mcdashboard.state.DashboardStateService
 import java.awt.BorderLayout
 import java.awt.Color
 import java.awt.Cursor
@@ -126,17 +126,16 @@ class DashboardPanel(private val project: Project) : JPanel(BorderLayout()), Dis
     }
 
     /**
-     * Catégories, dans l'ordre : Minecraft, Build, Testing, Datagen, Outils Minecraft, une carte par groupe
-     * Gradle personnalisé (créée automatiquement), catégories de l'utilisateur, Publication, Documentation, techniques.
+     * Sections, dans l'ordre : cartes principales (Minecraft, Build, Testing, Datagen), puis une section par
+     * groupe Gradle (plugins Minecraft, groupes du projet, groupes standard), catégories perso, tâches sans groupe.
      */
-    fun categories(includeTechnical: Boolean = settings.showTechnicalTasks): List<CategoryDef> {
+    fun categories(): List<CategoryDef> {
         val groups = provider.tasks.map { runner.categoryOf(it) }
             .filter { it.startsWith(TaskClassifier.GROUP_PREFIX) }
             .distinct()
-            .sorted()
+            .sortedWith(compareBy<String>({ TaskClassifier.groupOrder(it).first }, { TaskClassifier.groupOrder(it).second }))
             .mapNotNull(TaskClassifier::definitionFor)
-        return TaskClassifier.LEADING + groups + settings.customCategories() +
-            TaskClassifier.TRAILING.filter { it.id != TaskClassifier.TECHNICAL || includeTechnical }
+        return TaskClassifier.PRIMARY + groups + settings.customCategories() + TaskClassifier.UNGROUPED
     }
 
     private fun matches(task: DashboardTask, query: String): Boolean =
@@ -164,16 +163,14 @@ class DashboardPanel(private val project: Project) : JPanel(BorderLayout()), Dis
                 val def = CategoryDef(TaskClassifier.FAVORITES, "Épinglées", "Vos tâches favorites, toujours en haut", true)
                 content.add(CategoryCard(project, def, pinned, searching, menuCategories).also { cards += it.taskCards })
             }
-            // Pendant une recherche, toutes les tâches sont cherchées, y compris les techniques.
-            for (def in categories(includeTechnical = settings.showTechnicalTasks || searching)) {
+            for (def in categories()) {
                 val list = byCategory[def.id].orEmpty().sortedWith(TaskClassifier.taskComparator)
                 val automatic = def.id.startsWith(TaskClassifier.GROUP_PREFIX)
                 if (list.isEmpty() && (settings.hideEmptyCategories || searching || automatic)) continue
-                val subtitle = if (def.id == TaskClassifier.TECHNICAL) "${def.subtitle} (${list.size})" else null
+                // Les sections secondaires affichent leur nombre de tâches (utile quand elles sont repliées).
+                val subtitle = if (TaskClassifier.isPrimary(def.id)) null else "${def.subtitle} · ${list.size} tâche${if (list.size > 1) "s" else ""}"
                 content.add(CategoryCard(project, def, list, searching, menuCategories, subtitle).also { cards += it.taskCards })
             }
-            val hiddenTechnical = if (settings.showTechnicalTasks || searching) 0 else byCategory[TaskClassifier.TECHNICAL].orEmpty().size
-            if (hiddenTechnical > 0) content.add(technicalHint(hiddenTechnical))
             if (searching && tasks.isEmpty()) {
                 content.add(message("Aucune tâche ne correspond à « $query »", null))
             }
@@ -182,21 +179,6 @@ class DashboardPanel(private val project: Project) : JPanel(BorderLayout()), Dis
         content.revalidate()
         content.repaint()
     }
-
-    /** Lien discret sous les cartes : « 42 tâches techniques masquées · Afficher ». */
-    private fun technicalHint(count: Int): JComponent =
-        JBLabel("$count tâches techniques masquées (aide Gradle, IDE, étapes internes) · Afficher", SwingConstants.CENTER).apply {
-            font = JBFont.small()
-            foreground = DashboardColors.secondaryText()
-            cursor = Cursor.getPredefinedCursor(Cursor.HAND_CURSOR)
-            toolTipText = "Afficher la carte « Tâches techniques » (réglable dans la roue dentée)"
-            border = JBUI.Borders.empty(2, 0, 6, 0)
-            addMouseListener(object : MouseAdapter() {
-                override fun mouseReleased(e: MouseEvent) {
-                    settings.showTechnicalTasks = true
-                }
-            })
-        }
 
     private fun refreshStates() {
         badge.update(provider.syncState)

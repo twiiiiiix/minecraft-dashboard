@@ -1,4 +1,4 @@
-package fr.uc.mcdashboard.gradle
+package dev.mcdashboard.gradle
 
 import com.intellij.openapi.Disposable
 import com.intellij.openapi.application.ApplicationManager
@@ -21,8 +21,8 @@ import com.intellij.openapi.externalSystem.util.ExternalSystemApiUtil
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.util.Disposer
 import com.intellij.util.containers.ContainerUtil
-import fr.uc.mcdashboard.model.DashboardTask
-import fr.uc.mcdashboard.model.TaskVariant
+import dev.mcdashboard.model.DashboardTask
+import dev.mcdashboard.model.TaskVariant
 import org.jetbrains.plugins.gradle.settings.GradleSettings
 import org.jetbrains.plugins.gradle.util.GradleConstants
 import java.util.concurrent.CompletableFuture

@@ -1,4 +1,4 @@
-package fr.uc.mcdashboard.ui
+package dev.mcdashboard.ui
 
 import com.intellij.icons.AllIcons
 import com.intellij.openapi.actionSystem.DefaultActionGroup
@@ -11,13 +11,13 @@ import com.intellij.util.ui.JBFont
 import com.intellij.ui.scale.JBUIScale
 import com.intellij.util.ui.EmptyIcon
 import com.intellij.util.ui.JBUI
-import fr.uc.mcdashboard.gradle.GradleTaskRunner
-import fr.uc.mcdashboard.gradle.TaskClassifier
-import fr.uc.mcdashboard.model.CategoryDef
-import fr.uc.mcdashboard.model.DashboardTask
-import fr.uc.mcdashboard.state.DashboardSettings
-import fr.uc.mcdashboard.state.DashboardStateService
-import fr.uc.mcdashboard.state.RunStatus
+import dev.mcdashboard.gradle.GradleTaskRunner
+import dev.mcdashboard.gradle.TaskClassifier
+import dev.mcdashboard.model.CategoryDef
+import dev.mcdashboard.model.DashboardTask
+import dev.mcdashboard.state.DashboardSettings
+import dev.mcdashboard.state.DashboardStateService
+import dev.mcdashboard.state.RunStatus
 import java.awt.BorderLayout
 import java.awt.Color
 import java.awt.Cursor
@@ -41,12 +41,13 @@ class TaskCard(
     private val categoryId: String,
     private val categoryBackground: () -> Color,
     private val categories: () -> List<CategoryDef>,
+    /** Carte d'une ligne (mode compact, ou section secondaire tirée d'un groupe Gradle). */
+    private val compact: Boolean,
 ) : JPanel(BorderLayout()) {
 
     private val settings = DashboardSettings.getInstance(project)
     private val runner = GradleTaskRunner.getInstance(project)
     private val stateService = DashboardStateService.getInstance(project)
-    private val compact = settings.compactMode
 
     private var hover = false
     private val pinned: Boolean get() = settings.isFavorite(task.name)

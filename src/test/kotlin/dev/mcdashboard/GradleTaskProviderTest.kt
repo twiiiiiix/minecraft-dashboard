@@ -1,4 +1,4 @@
-package fr.uc.mcdashboard
+package dev.mcdashboard
 
 import com.intellij.openapi.externalSystem.model.DataNode
 import com.intellij.openapi.externalSystem.model.ProjectKeys
@@ -9,8 +9,8 @@ import com.intellij.openapi.externalSystem.service.project.manage.ProjectDataImp
 import com.intellij.openapi.externalSystem.util.ExternalSystemApiUtil
 import com.intellij.testFramework.PlatformTestUtil
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
-import fr.uc.mcdashboard.gradle.GradleTaskProvider
-import fr.uc.mcdashboard.gradle.TaskClassifier
+import dev.mcdashboard.gradle.GradleTaskProvider
+import dev.mcdashboard.gradle.TaskClassifier
 import org.jetbrains.plugins.gradle.util.GradleConstants
 import java.util.concurrent.Future
 import java.util.concurrent.TimeUnit
@@ -38,7 +38,7 @@ class GradleTaskProviderTest : BasePlatformTestCase() {
         task.startsWith("run") -> "fabric"
         task == "test" || task == "check" -> "verification"
         task in setOf("build", "assemble", "clean", "jar", "remapJar") -> "build"
-        task == "deployLocal" -> "uc"
+        task == "deployLocal" -> "deploy"
         else -> "other"
     }
 
@@ -46,7 +46,7 @@ class GradleTaskProviderTest : BasePlatformTestCase() {
         val tasks = GradleTaskProvider.extractTasks(
             listOf(
                 gradleProject(
-                    "E:/DEV/UC-GTS", "UC-GTS",
+                    "/work/my-mod", "my-mod",
                     mapOf(
                         "common" to listOf("build", "clean", "jar", "test"),
                         "client" to listOf("build", "clean", "jar", "remapJar", "runClient", "runDatagen", "test"),
@@ -63,16 +63,16 @@ class GradleTaskProviderTest : BasePlatformTestCase() {
         val build = tasks.single { it.name == "build" }
         assertEquals(4, build.variants.size)
         assertTrue("le projet racine vient en premier", build.variants.first().isRoot)
-        assertEquals(listOf("UC-GTS", ":client", ":common", ":server"), build.variants.map { it.moduleLabel })
+        assertEquals(listOf("my-mod", ":client", ":common", ":server"), build.variants.map { it.moduleLabel })
 
         val runClient = tasks.single { it.name == "runClient" }
         assertEquals(listOf(":client"), runClient.variants.map { it.moduleLabel })
-        assertEquals("E:/DEV/UC-GTS/client", runClient.variants.single().externalProjectPath)
+        assertEquals("/work/my-mod/client", runClient.variants.single().externalProjectPath)
         assertEquals(TaskClassifier.MINECRAFT, TaskClassifier.classify(runClient.name, runClient.group, runClient.isTest))
 
         // Tâche personnalisée : détectée et rangée dans la carte automatique de son groupe Gradle.
         val deploy = tasks.single { it.name == "deployLocal" }
-        assertEquals("group:uc", TaskClassifier.classify(deploy.name, deploy.group, deploy.isTest))
+        assertEquals("group:deploy", TaskClassifier.classify(deploy.name, deploy.group, deploy.isTest))
     }
 
     fun testQualifiedTaskNamesAndCompositeBuilds() {

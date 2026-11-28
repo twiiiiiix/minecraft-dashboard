@@ -1,16 +1,19 @@
 <idea-plugin>
-    <id>fr.uc.minecraft-dashboard</id>
+    <!-- Identifiant définitif sur le Marketplace : il ne peut plus changer après la première publication. -->
+    <id>dev.mcdashboard</id>
     <name>Minecraft Dashboard</name>
-    <vendor>UC</vendor>
+    <vendor>twiiiiiix</vendor>
 
     <description><![CDATA[
-    Tableau de bord des tâches Gradle pensé pour le développement de mods Minecraft
-    (Fabric Loom, ForgeGradle, NeoGradle) et compatible avec tout projet Gradle.
+    A card-based dashboard for Gradle tasks, made for Minecraft mod development (Fabric Loom, ForgeGradle, NeoGradle) and working with any Gradle project.
     <ul>
-      <li>Cartes repliables par catégorie : Minecraft Development, Build, Testing, Datagen, Autres tâches</li>
-      <li>Exécution et débogage via l'API Gradle d'IntelliJ, suivi en direct, accès aux logs, relance</li>
-      <li>Favoris, catégories personnalisées, mode compact, préférences sauvegardées</li>
+      <li>Highlighted cards for Minecraft runs, Build, Testing and Datagen; every other task is sorted
+          into a section per Gradle group, nothing hidden</li>
+      <li>Run or debug through IntelliJ's own Gradle integration, live status, logs, rerun, stop,
+          protection against double launches</li>
+      <li>Pinned tasks, custom categories, compact mode; preferences saved per project</li>
     </ul>
+    <p>Tableau de bord des tâches Gradle pour le développement de mods Minecraft, compatible avec tout projet Gradle.</p>
     ]]></description>
 
     <depends>com.intellij.modules.platform</depends>
@@ -20,7 +23,7 @@
         <toolWindow id="Minecraft Dashboard"
                     anchor="right"
                     icon="/icons/toolWindow.svg"
-                    factoryClass="fr.uc.mcdashboard.DashboardToolWindowFactory"/>
+                    factoryClass="dev.mcdashboard.DashboardToolWindowFactory"/>
         <notificationGroup id="Minecraft Dashboard" displayType="BALLOON"/>
     </extensions>
 </idea-plugin>

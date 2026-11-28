@@ -1,4 +1,4 @@
-package fr.uc.mcdashboard.state
+package dev.mcdashboard.state
 
 import com.intellij.execution.ExecutionListener
 import com.intellij.execution.ExecutionManager
@@ -13,10 +13,10 @@ import com.intellij.openapi.externalSystem.service.execution.ExternalSystemRunCo
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.util.Disposer
 import com.intellij.util.containers.ContainerUtil
-import fr.uc.mcdashboard.gradle.GradleTaskRunner
-import fr.uc.mcdashboard.gradle.TaskClassifier
-import fr.uc.mcdashboard.model.TaskVariant
-import fr.uc.mcdashboard.ui.DashboardNotifier
+import dev.mcdashboard.gradle.GradleTaskRunner
+import dev.mcdashboard.gradle.TaskClassifier
+import dev.mcdashboard.model.TaskVariant
+import dev.mcdashboard.ui.DashboardNotifier
 import org.jetbrains.plugins.gradle.util.GradleConstants
 
 enum class RunStatus {

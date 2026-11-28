@@ -7,7 +7,7 @@ subprojects {
 }
 
 tasks.register("deployLocal") {
-    group = "uc"
+    group = "deploy"
     description = "Tâche personnalisée : copie les jars vers un serveur local"
     doLast { println("Déploiement simulé terminé") }
 }

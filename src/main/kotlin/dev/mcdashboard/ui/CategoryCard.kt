@@ -1,4 +1,4 @@
-package fr.uc.mcdashboard.ui
+package dev.mcdashboard.ui
 
 import com.intellij.icons.AllIcons
 import com.intellij.openapi.actionSystem.DefaultActionGroup
@@ -8,9 +8,10 @@ import com.intellij.ui.components.JBLabel
 import com.intellij.util.ui.JBFont
 import com.intellij.ui.scale.JBUIScale
 import com.intellij.util.ui.JBUI
-import fr.uc.mcdashboard.model.CategoryDef
-import fr.uc.mcdashboard.model.DashboardTask
-import fr.uc.mcdashboard.state.DashboardSettings
+import dev.mcdashboard.gradle.TaskClassifier
+import dev.mcdashboard.model.CategoryDef
+import dev.mcdashboard.model.DashboardTask
+import dev.mcdashboard.state.DashboardSettings
 import java.awt.BorderLayout
 import java.awt.Color
 import java.awt.Cursor
@@ -39,9 +40,11 @@ class CategoryCard(
     private val accent: Color get() = DashboardColors.accent(definition.id)
     private val expanded: Boolean get() = forceExpanded || !settings.isCollapsed(definition.id)
     private val compact = settings.compactMode
+    /** Les sections de groupes Gradle utilisent des cartes d'une ligne ; les principales gardent le style détaillé. */
+    private val compactTasks = compact || (definition.builtin && !TaskClassifier.isPrimary(definition.id))
 
     val taskCards: List<TaskCard>
-    private val grid = TaskGrid({ if (compact) 170 else 215 }, { if (compact) 6 else 4 })
+    private val grid = TaskGrid({ if (compactTasks) 175 else 215 }, { if (compactTasks) 6 else 4 })
     private val emptyLabel = JBLabel("Aucune tâche dans cette catégorie").apply {
         font = JBFont.small()
         foreground = DashboardColors.secondaryText()
@@ -52,7 +55,7 @@ class CategoryCard(
     init {
         isOpaque = false
         val background = { DashboardColors.categoryBackground(accent) }
-        taskCards = tasks.map { TaskCard(project, it, definition.id, background, categories) }
+        taskCards = tasks.map { TaskCard(project, it, definition.id, background, categories, compactTasks) }
         taskCards.forEach(grid::add)
         if (tasks.isEmpty()) grid.add(emptyLabel)
 

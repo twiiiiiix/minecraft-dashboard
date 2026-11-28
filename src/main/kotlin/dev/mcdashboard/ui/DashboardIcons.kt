@@ -1,8 +1,8 @@
-package fr.uc.mcdashboard.ui
+package dev.mcdashboard.ui
 
 import com.intellij.openapi.util.IconLoader
 import com.intellij.util.IconUtil
-import fr.uc.mcdashboard.gradle.TaskClassifier
+import dev.mcdashboard.gradle.TaskClassifier
 import javax.swing.Icon
 
 object DashboardIcons {
@@ -22,15 +22,24 @@ object DashboardIcons {
             TaskClassifier.BUILD -> "catBuild"
             TaskClassifier.TESTING -> "catTesting"
             TaskClassifier.DATAGEN -> "catDatagen"
-            TaskClassifier.MC_TOOLS -> "catTools"
-            TaskClassifier.PUBLISHING -> "catPublish"
-            TaskClassifier.DOCUMENTATION -> "catDocs"
-            TaskClassifier.OTHER, TaskClassifier.TECHNICAL -> "catOther"
+            TaskClassifier.OTHER -> "catOther"
             TaskClassifier.FAVORITES -> "catFavorites"
-            else -> "catCustom"
+            else -> groupIcon(id)
         },
         size,
     )
+
+    private fun groupIcon(id: String): String {
+        if (!id.startsWith(TaskClassifier.GROUP_PREFIX)) return "catCustom"
+        val group = id.removePrefix(TaskClassifier.GROUP_PREFIX)
+        return when {
+            TaskClassifier.isMinecraftGroup(group) -> "catTools"
+            group == "publishing" || group == "distribution" -> "catPublish"
+            group == "documentation" -> "catDocs"
+            group == "help" || group == "ide" || group == "build setup" -> "catOther"
+            else -> "catCustom"
+        }
+    }
 
     fun task(name: String, category: String, size: Int = 20): Icon {
         val n = TaskClassifier.simpleName(name).lowercase()

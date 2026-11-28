@@ -1,12 +1,12 @@
-package fr.uc.mcdashboard.ui
+package dev.mcdashboard.ui
 
 import com.intellij.notification.NotificationAction
 import com.intellij.notification.NotificationGroupManager
 import com.intellij.notification.NotificationType
 import com.intellij.openapi.project.Project
-import fr.uc.mcdashboard.gradle.GradleTaskRunner
-import fr.uc.mcdashboard.state.RunStatus
-import fr.uc.mcdashboard.state.TaskRun
+import dev.mcdashboard.gradle.GradleTaskRunner
+import dev.mcdashboard.state.RunStatus
+import dev.mcdashboard.state.TaskRun
 
 /** Notifications natives de l'IDE (elles suivent le thème actif) : fin de tâche, double lancement. */
 object DashboardNotifier {

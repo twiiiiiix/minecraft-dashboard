@@ -1,4 +1,4 @@
-package fr.uc.mcdashboard.gradle
+package dev.mcdashboard.gradle
 
 import com.intellij.execution.ExecutorRegistry
 import com.intellij.openapi.wm.ToolWindowId
@@ -14,11 +14,11 @@ import com.intellij.openapi.externalSystem.util.ExternalSystemUtil
 import com.intellij.openapi.externalSystem.util.task.TaskExecutionSpec
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.wm.ToolWindowManager
-import fr.uc.mcdashboard.model.DashboardTask
-import fr.uc.mcdashboard.model.TaskVariant
-import fr.uc.mcdashboard.state.DashboardSettings
-import fr.uc.mcdashboard.state.DashboardStateService
-import fr.uc.mcdashboard.ui.DashboardNotifier
+import dev.mcdashboard.model.DashboardTask
+import dev.mcdashboard.model.TaskVariant
+import dev.mcdashboard.state.DashboardSettings
+import dev.mcdashboard.state.DashboardStateService
+import dev.mcdashboard.ui.DashboardNotifier
 import org.jetbrains.plugins.gradle.util.GradleConstants
 
 /**

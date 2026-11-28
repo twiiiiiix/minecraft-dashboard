@@ -1,4 +1,4 @@
-package fr.uc.mcdashboard.model
+package dev.mcdashboard.model
 
 /**
  * Une façon concrète d'exécuter une tâche : dans quel projet / module Gradle, et sous quel nom.

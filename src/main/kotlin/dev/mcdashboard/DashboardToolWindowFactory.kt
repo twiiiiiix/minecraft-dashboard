@@ -1,4 +1,4 @@
-package fr.uc.mcdashboard
+package dev.mcdashboard
 
 import com.intellij.icons.AllIcons
 import com.intellij.openapi.actionSystem.ActionUpdateThread
@@ -12,11 +12,11 @@ import com.intellij.openapi.project.Project
 import com.intellij.openapi.wm.ToolWindow
 import com.intellij.openapi.wm.ToolWindowFactory
 import com.intellij.ui.content.ContentFactory
-import fr.uc.mcdashboard.gradle.GradleTaskProvider
-import fr.uc.mcdashboard.state.DashboardSettings
-import fr.uc.mcdashboard.ui.CategoryCard
-import fr.uc.mcdashboard.ui.DashboardPanel
-import fr.uc.mcdashboard.ui.simpleAction
+import dev.mcdashboard.gradle.GradleTaskProvider
+import dev.mcdashboard.state.DashboardSettings
+import dev.mcdashboard.ui.CategoryCard
+import dev.mcdashboard.ui.DashboardPanel
+import dev.mcdashboard.ui.simpleAction
 
 /** Crée la fenêtre « Minecraft Dashboard » et ses actions de barre de titre. */
 class DashboardToolWindowFactory : ToolWindowFactory, DumbAware {
@@ -35,7 +35,6 @@ class DashboardToolWindowFactory : ToolWindowFactory, DumbAware {
         val options = DefaultActionGroup("Options d'affichage", true).apply {
             templatePresentation.icon = AllIcons.General.GearPlain
             add(toggle("Mode compact", { settings.compactMode }) { settings.compactMode = it })
-            add(toggle("Afficher les tâches techniques", { settings.showTechnicalTasks }) { settings.showTechnicalTasks = it })
             add(toggle("Masquer les catégories vides", { settings.hideEmptyCategories }) { settings.hideEmptyCategories = it })
             add(toggle("Notifications de fin de tâche", { settings.notifications }) { settings.notifications = it })
             add(Separator.getInstance())

@@ -1,9 +1,9 @@
-package fr.uc.mcdashboard.ui
+package dev.mcdashboard.ui
 
 import com.intellij.ui.ColorUtil
 import com.intellij.ui.JBColor
 import com.intellij.util.ui.UIUtil
-import fr.uc.mcdashboard.gradle.TaskClassifier
+import dev.mcdashboard.gradle.TaskClassifier
 import java.awt.Color
 
 /**
@@ -33,12 +33,22 @@ object DashboardColors {
         TaskClassifier.BUILD -> BLUE
         TaskClassifier.TESTING -> GREEN
         TaskClassifier.DATAGEN -> AMBER
-        TaskClassifier.MC_TOOLS -> LIME
-        TaskClassifier.PUBLISHING -> INDIGO
-        TaskClassifier.DOCUMENTATION -> SLATE
-        TaskClassifier.OTHER, TaskClassifier.TECHNICAL -> GRAY
+        TaskClassifier.OTHER -> GRAY
         TaskClassifier.FAVORITES -> GOLD
-        else -> TEAL
+        else -> groupAccent(categoryId)
+    }
+
+    /** Couleur d'une section de groupe Gradle (plugins Minecraft, publication, aide…) ou d'une catégorie perso. */
+    private fun groupAccent(categoryId: String): Color {
+        if (!categoryId.startsWith(TaskClassifier.GROUP_PREFIX)) return TEAL
+        val group = categoryId.removePrefix(TaskClassifier.GROUP_PREFIX)
+        return when {
+            TaskClassifier.isMinecraftGroup(group) -> LIME
+            group == "publishing" || group == "distribution" -> INDIGO
+            group == "documentation" -> SLATE
+            group == "help" || group == "ide" || group == "build setup" -> GRAY
+            else -> TEAL
+        }
     }
 
     fun panelBackground(): Color = UIUtil.getPanelBackground()

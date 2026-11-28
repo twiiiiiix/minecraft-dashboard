@@ -1,4 +1,4 @@
-package fr.uc.mcdashboard.state
+package dev.mcdashboard.state
 
 import com.intellij.openapi.Disposable
 import com.intellij.openapi.components.BaseState
@@ -12,8 +12,8 @@ import com.intellij.openapi.project.Project
 import com.intellij.openapi.util.Disposer
 import com.intellij.util.containers.ContainerUtil
 import com.intellij.util.xmlb.annotations.Tag
-import fr.uc.mcdashboard.gradle.TaskClassifier
-import fr.uc.mcdashboard.model.CategoryDef
+import dev.mcdashboard.gradle.TaskClassifier
+import dev.mcdashboard.model.CategoryDef
 import java.util.UUID
 
 /**
@@ -36,7 +36,6 @@ class DashboardSettings : SimplePersistentStateComponent<DashboardSettings.Setti
         var hideEmptyCategories by property(true)
         var compactMode by property(false)
         var notifications by property(true)
-        var showTechnicalTasks by property(false)
     }
 
     @Tag("category")
@@ -60,7 +59,7 @@ class DashboardSettings : SimplePersistentStateComponent<DashboardSettings.Setti
     // --- Repli / dépli ---------------------------------------------------------------
 
     fun isCollapsed(categoryId: String): Boolean =
-        state.collapsed[categoryId] ?: (categoryId == TaskClassifier.TECHNICAL)
+        state.collapsed[categoryId] ?: (categoryId == TaskClassifier.OTHER)
 
     fun setCollapsed(categoryId: String, value: Boolean) {
         state.collapsed[categoryId] = value
@@ -139,11 +138,6 @@ class DashboardSettings : SimplePersistentStateComponent<DashboardSettings.Setti
     var notifications: Boolean
         get() = state.notifications
         set(value) { state.notifications = value; changed() }
-
-    /** Affiche la carte « Tâches techniques » (aide Gradle, IDE, étapes internes). */
-    var showTechnicalTasks: Boolean
-        get() = state.showTechnicalTasks
-        set(value) { state.showTechnicalTasks = value; changed() }
 
     /** Remet la disposition par défaut (garde les favoris). */
     fun resetLayout() {

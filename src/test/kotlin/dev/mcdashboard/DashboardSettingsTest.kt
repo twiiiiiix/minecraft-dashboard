@@ -1,9 +1,9 @@
-package fr.uc.mcdashboard
+package dev.mcdashboard
 
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
 import com.intellij.util.xmlb.XmlSerializer
-import fr.uc.mcdashboard.gradle.TaskClassifier
-import fr.uc.mcdashboard.state.DashboardSettings
+import dev.mcdashboard.gradle.TaskClassifier
+import dev.mcdashboard.state.DashboardSettings
 import com.intellij.openapi.util.JDOMUtil
 
 class DashboardSettingsTest : BasePlatformTestCase() {
@@ -19,8 +19,8 @@ class DashboardSettingsTest : BasePlatformTestCase() {
 
     fun testDefaults() {
         val settings = DashboardSettings()
-        assertTrue(settings.isCollapsed(TaskClassifier.TECHNICAL))
-        assertFalse(settings.showTechnicalTasks)
+        assertTrue(settings.isCollapsed(TaskClassifier.OTHER))
+        assertFalse(settings.isCollapsed("group:loom"))
         assertFalse(settings.isCollapsed(TaskClassifier.MINECRAFT))
         assertTrue(settings.hideEmptyCategories)
         assertFalse(settings.compactMode)
@@ -30,9 +30,9 @@ class DashboardSettingsTest : BasePlatformTestCase() {
     fun testPreferencesSurviveRestart() {
         val settings = DashboardSettings()
         settings.setCollapsed(TaskClassifier.BUILD, true)
-        settings.setCollapsed(TaskClassifier.TECHNICAL, false)
-        settings.showTechnicalTasks = true
-        settings.moveTask("runData", "group:uc")
+        settings.setCollapsed(TaskClassifier.OTHER, false)
+        settings.setCollapsed("group:help", true)
+        settings.moveTask("runData", "group:deploy")
         settings.toggleFavorite("runClient")
         settings.compactMode = true
         settings.hideEmptyCategories = false
@@ -40,13 +40,13 @@ class DashboardSettingsTest : BasePlatformTestCase() {
         val custom = settings.addCategory("Déploiement")
         settings.moveTask("deployLocal", custom)
         settings.moveTask("genSources", TaskClassifier.MINECRAFT)
-        settings.selectVariant("runClient", "E:/DEV/UC-GTS/client")
+        settings.selectVariant("runClient", "/work/my-mod/client")
 
         val reloaded = restart(settings)
         assertTrue(reloaded.isCollapsed(TaskClassifier.BUILD))
-        assertFalse(reloaded.isCollapsed(TaskClassifier.TECHNICAL))
-        assertTrue(reloaded.showTechnicalTasks)
-        assertEquals("group:uc", reloaded.categoryOverride("runData"))
+        assertFalse(reloaded.isCollapsed(TaskClassifier.OTHER))
+        assertTrue(reloaded.isCollapsed("group:help"))
+        assertEquals("group:deploy", reloaded.categoryOverride("runData"))
         assertTrue(reloaded.isFavorite("runClient"))
         assertTrue(reloaded.compactMode)
         assertFalse(reloaded.hideEmptyCategories)
@@ -54,7 +54,7 @@ class DashboardSettingsTest : BasePlatformTestCase() {
         assertEquals(listOf("Déploiement"), reloaded.customCategories().map { it.title })
         assertEquals(custom, reloaded.categoryOverride("deployLocal"))
         assertEquals(TaskClassifier.MINECRAFT, reloaded.categoryOverride("genSources"))
-        assertEquals("E:/DEV/UC-GTS/client", reloaded.selectedVariantPath("runClient"))
+        assertEquals("/work/my-mod/client", reloaded.selectedVariantPath("runClient"))
     }
 
     fun testRemovingCustomCategoryReturnsTasksToAutomaticCategory() {

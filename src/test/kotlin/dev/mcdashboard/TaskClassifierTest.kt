@@ -1,15 +1,13 @@
-package fr.uc.mcdashboard
+package dev.mcdashboard
 
-import fr.uc.mcdashboard.gradle.TaskClassifier
-import fr.uc.mcdashboard.gradle.TaskClassifier.BUILD
-import fr.uc.mcdashboard.gradle.TaskClassifier.DATAGEN
-import fr.uc.mcdashboard.gradle.TaskClassifier.MINECRAFT
-import fr.uc.mcdashboard.gradle.TaskClassifier.MC_TOOLS
-import fr.uc.mcdashboard.gradle.TaskClassifier.PUBLISHING
-import fr.uc.mcdashboard.gradle.TaskClassifier.TECHNICAL
-import fr.uc.mcdashboard.gradle.TaskClassifier.TESTING
-import fr.uc.mcdashboard.model.DashboardTask
-import fr.uc.mcdashboard.model.TaskVariant
+import dev.mcdashboard.gradle.TaskClassifier
+import dev.mcdashboard.gradle.TaskClassifier.BUILD
+import dev.mcdashboard.gradle.TaskClassifier.DATAGEN
+import dev.mcdashboard.gradle.TaskClassifier.MINECRAFT
+import dev.mcdashboard.gradle.TaskClassifier.OTHER
+import dev.mcdashboard.gradle.TaskClassifier.TESTING
+import dev.mcdashboard.model.DashboardTask
+import dev.mcdashboard.model.TaskVariant
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -25,9 +23,9 @@ class TaskClassifierTest {
         assertEquals(MINECRAFT, classify("runGameTest", "fabric"))
         assertEquals(DATAGEN, classify("runDatagen", "fabric"))
         assertEquals(BUILD, classify("remapJar", "fabric"))
-        assertEquals(MC_TOOLS, classify("genSources", "fabric"))
-        assertEquals(MC_TOOLS, classify("downloadAssets", "loom"))
-        assertEquals(MC_TOOLS, classify("migrateMappings", "fabric"))
+        // Le reste suit le groupe déclaré par Loom.
+        assertEquals("group:fabric", classify("genSources", "fabric"))
+        assertEquals("group:loom", classify("downloadAssets", "loom"))
     }
 
     @Test
@@ -52,23 +50,36 @@ class TaskClassifierTest {
         assertEquals(TESTING, classify("check", "verification"))
         assertEquals(TESTING, classify("integrationTest", null, isTest = true))
         assertEquals("group:application", classify("run", "application"))
-        // Étapes intermédiaires : gardées hors de la carte Build.
-        assertEquals(TECHNICAL, classify("classes", "build"))
-        assertEquals(TECHNICAL, classify("buildNeeded", "build"))
-        assertEquals(TECHNICAL, classify("compileJava", null))
-        assertEquals(PUBLISHING, classify("publishToMavenLocal", "publishing"))
-        assertEquals(BUILD, classify("customJar", "build"))
-        assertEquals(TECHNICAL, classify("dependencies", "help"))
-        assertEquals(TECHNICAL, classify("idea", "ide"))
-        // Groupe inventé par l'utilisateur : une carte créée automatiquement.
+        // Tout le groupe « build » de Gradle va dans Build : rien n'est masqué.
+        assertEquals(BUILD, classify("classes", "build"))
+        assertEquals(BUILD, classify("buildNeeded", "build"))
+        // Tâches sans groupe : « Autres tâches », comme dans le panneau Gradle natif.
+        assertEquals(OTHER, classify("compileJava", null))
+        assertEquals(OTHER, classify("compileJava", "other"))
+        assertEquals("group:publishing", classify("publishToMavenLocal", "publishing"))
+        assertEquals("group:help", classify("dependencies", "help"))
+        assertEquals("group:ide", classify("idea", "ide"))
+        // Groupe inventé par l'utilisateur : une section créée automatiquement.
         assertEquals("group:deploy", classify("deployToServer", "Deploy"))
     }
 
     @Test
     fun automaticGroupCategoriesHaveReadableTitles() {
         assertEquals("Mon Deploy", TaskClassifier.definitionFor("group:mon-deploy")!!.title)
-        assertEquals("Outils Minecraft", TaskClassifier.definitionFor(MC_TOOLS)!!.title)
+        assertEquals("Publication", TaskClassifier.definitionFor("group:publishing")!!.title)
+        assertEquals("Aide Gradle", TaskClassifier.definitionFor("group:help")!!.title)
+        assertEquals("Autres tâches", TaskClassifier.definitionFor(OTHER)!!.title)
         assertEquals(null, TaskClassifier.definitionFor("inconnu"))
+    }
+
+    @Test
+    fun groupSectionsOrder() {
+        val ids = listOf("group:help", "group:deploy", "group:loom", "group:publishing", "group:fabric", "group:alpha")
+        val sorted = ids.sortedWith(compareBy({ TaskClassifier.groupOrder(it).first }, { TaskClassifier.groupOrder(it).second }))
+        // Plugins Minecraft d'abord, puis groupes du projet, puis groupes standard de Gradle.
+        assertEquals(listOf("group:fabric", "group:loom", "group:alpha", "group:deploy", "group:publishing", "group:help"), sorted)
+        assertEquals(true, TaskClassifier.isPrimary(BUILD))
+        assertEquals(false, TaskClassifier.isPrimary("group:loom"))
     }
 
     @Test
@@ -92,7 +103,7 @@ class TaskClassifierTest {
 
     @Test
     fun preferredVariantForMinecraftLaunchAvoidsInheritedAggregate() {
-        val root = TaskVariant("/p", "UC-GTS", "runClient", isRoot = true, isInherited = true)
+        val root = TaskVariant("/p", "my-mod", "runClient", isRoot = true, isInherited = true)
         val client = TaskVariant("/p/client", ":client", ":client:runClient", isRoot = false, isInherited = false)
         val server = TaskVariant("/p/server", ":server", ":server:runClient", isRoot = false, isInherited = false)
         val t = DashboardTask("runClient", null, "fabric", false, listOf(root, client, server))
@@ -101,7 +112,7 @@ class TaskClassifierTest {
 
     @Test
     fun preferredVariantForBuildUsesRoot() {
-        val root = TaskVariant("/p", "UC-GTS", "build", isRoot = true, isInherited = false)
+        val root = TaskVariant("/p", "my-mod", "build", isRoot = true, isInherited = false)
         val client = TaskVariant("/p/client", ":client", ":client:build", isRoot = false, isInherited = false)
         val t = DashboardTask("build", null, "build", false, listOf(client, root))
         assertEquals(root, TaskClassifier.preferredVariant(t, BUILD))
